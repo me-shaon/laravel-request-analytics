@@ -64,7 +64,7 @@ return [
 
     'geolocation' => [
         'enabled' => env('REQUEST_ANALYTICS_GEO_ENABLED', true),
-        'provider' => env('REQUEST_ANALYTICS_GEO_PROVIDER', 'ipapi'), // ipapi, ipgeolocation, maxmind
+        'provider' => env('REQUEST_ANALYTICS_GEO_PROVIDER', 'ipapi'), // ipapi, ipgeolocation, maxmind, internetdata
         'api_key' => env('REQUEST_ANALYTICS_GEO_API_KEY'),
 
         // MaxMind specific configuration
