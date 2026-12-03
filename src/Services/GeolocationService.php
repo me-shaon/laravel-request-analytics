@@ -42,6 +42,7 @@ class GeolocationService
         $location = match ($this->provider) {
             'ipapi' => $this->lookupWithIpApi($ip),
             'ipgeolocation' => $this->lookupWithIpGeolocation($ip),
+            'internetdata' => $this->lookupWithInternetData($ip),
             'maxmind' => $this->lookupWithMaxMind($ip),
             default => $this->getDefaultLocation(),
         };
@@ -121,6 +122,55 @@ class GeolocationService
             ]);
 
             throw new GeolocationProviderException('ipgeolocation', $ip, $e->getMessage(), $e->getCode(), $e);
+        }
+
+        return $this->getDefaultLocation();
+    }
+
+    protected function lookupWithInternetData(string $ip): array
+    {
+        try {
+            $request = Http::timeout(5);
+
+            // The key is optional: it adds city, region and coordinates
+            if ($this->apiKey) {
+                $request = $request->withToken($this->apiKey);
+            }
+
+            $response = $request->get("https://api.internetdata.io/{$ip}");
+
+            if ($response->successful()) {
+                $data = $response->json();
+
+                if (empty($data['is_bogon']) && ! empty($data['location']['country'])) {
+                    $latitude = $data['location']['latitude'] ?? null;
+                    $longitude = $data['location']['longitude'] ?? null;
+
+                    // A keyed answer without coordinates carries 0 and 0
+                    if ($latitude === null || $longitude === null || ((float) $latitude === 0.0 && (float) $longitude === 0.0)) {
+                        $latitude = $longitude = null;
+                    }
+
+                    return [
+                        'country' => $data['location']['country_name'] ?? '',
+                        'country_code' => $data['location']['country'],
+                        'region' => $data['location']['region'] ?? '',
+                        'city' => $data['location']['city'] ?? '',
+                        'latitude' => $latitude,
+                        'longitude' => $longitude,
+                        'timezone' => $data['location']['timezone'] ?? '',
+                        'isp' => $data['asn']['name'] ?? '',
+                    ];
+                }
+            }
+        } catch (\Exception $e) {
+            Log::warning('IP geolocation lookup failed', [
+                'ip' => $ip,
+                'provider' => 'internetdata',
+                'error' => $e->getMessage(),
+            ]);
+
+            throw new GeolocationProviderException('internetdata', $ip, $e->getMessage(), $e->getCode(), $e);
         }
 
         return $this->getDefaultLocation();

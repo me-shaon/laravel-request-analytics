@@ -141,7 +141,7 @@ return [
 
     'geolocation' => [
         'enabled' => env('REQUEST_ANALYTICS_GEO_ENABLED', true),
-        'provider' => env('REQUEST_ANALYTICS_GEO_PROVIDER', 'ipapi'), // ipapi, ipgeolocation, maxmind
+        'provider' => env('REQUEST_ANALYTICS_GEO_PROVIDER', 'ipapi'), // ipapi, ipgeolocation, maxmind, internetdata
         'api_key' => env('REQUEST_ANALYTICS_GEO_API_KEY'),
 
         // MaxMind specific configuration
@@ -245,7 +245,7 @@ protected function schedule(Schedule $schedule): void
 - **IP Address Filtering**: Skip tracking for specific IP addresses or CIDR blocks (e.g., internal IPs, admin IPs)
 - **Referrer Filtering**: Exclude tracking for requests from specific referrer domains (e.g., spam sites, unwanted sources)
 - **Device Recognition**: Browser, OS, and device type identification
-- **Geolocation Services**: Multiple provider support (IP-API, IPGeolocation, MaxMind)
+- **Geolocation Services**: Multiple provider support (IP-API, IPGeolocation, MaxMind, InternetData)
 - **Visitor Tracking**: Cookie-based unique visitor identification
 
 ### Performance & Integration
@@ -331,6 +331,17 @@ The package supports multiple geolocation providers:
 - Requires API key from [ipgeolocation.io](https://ipgeolocation.io)
 - Higher rate limits and accuracy
 - Additional ISP and threat intelligence data
+
+#### InternetData
+```php
+'geolocation' => [
+    'enabled' => true,
+    'provider' => 'internetdata',
+    'api_key' => env('REQUEST_ANALYTICS_GEO_API_KEY'), // Optional
+]
+```
+- API key optional: lookups [work without one](https://internetdata.io/terms#no-key) and answer to the country, with timezone and network name
+- A key from [internetdata.io](https://internetdata.io) adds region, city and coordinates
 
 #### MaxMind
 ```php
